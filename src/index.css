@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+@layer utilities {
+  .text-neon-glow {
+    text-shadow: 
+      0 0 4px #fff,
+      0 0 11px currentColor,
+      0 0 19px currentColor,
+      0 0 40px currentColor,
+      0 0 80px currentColor;
+  }
+  
+  .text-neon-subtle {
+    text-shadow: 
+      0 0 2px #fff,
+      0 0 8px currentColor,
+      0 0 18px currentColor;
+  }
+
+  .box-neon-glow {
+    box-shadow:
+      0 0 15px currentColor,
+      inset 0 0 15px currentColor;
+  }
+
+  .acrylic-sheen {
+    background: linear-gradient(135deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.02) 50%, rgba(255,255,255,0.08) 100%);
+    backdrop-filter: blur(8px);
+  }
+}
+
+/* Custom scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0b0f19;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #1e293b;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #334155;
+}
+

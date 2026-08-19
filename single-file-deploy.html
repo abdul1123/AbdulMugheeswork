@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Neon's Nest Australia | Custom LED Neon Signs & 3D Signage</title>
+  <meta name="description" content="Custom LED Neon Signs Australia. Handcrafted in Melbourne with free nationwide express delivery, 2-year warranty, and live custom neon designer." />
+  
+  <!-- Preconnect & Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Audiowide&family=Caveat:wght@600;700&family=Dancing+Script:wght@700&family=Great+Vibes&family=Montserrat:ital,wght@0,400;0,700;0,900;1,700&family=Orbitron:wght@600;800&family=Outfit:wght@400;500;600;700;800&family=Pacifico&family=Permanent+Marker&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Righteous&family=Sacramento&family=Yellowtail&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- React 18 & Babel for instant in-browser execution -->
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    /* Neon glow utilities */
+    .acrylic-sheen {
+      background: linear-gradient(135deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.02) 50%, rgba(255,255,255,0.08) 100%);
+      backdrop-filter: blur(8px);
+    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0b0f19; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #334155; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.98); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .animate-fadeIn { animation: fadeIn 0.25s ease-out forwards; }
+  </style>
+</head>
+<body class="bg-[#0b0f19] text-slate-100 antialiased font-sans selection:bg-pink-500 selection:text-white min-h-screen">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useMemo, useRef } = React;
+
+    // --- ICONS (Clean embedded SVG icons for zero-dependency standalone execution) ---
+    const Icon = ({ name, className = "w-5 h-5", ...props }) => {
+      const icons = {
+        zap: <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />,
+        sparkles: <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" />,
+        shoppingBag: <><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></>,
+        truck: <><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></>,
+        shieldCheck: <><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></>,
+        star: <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />,
+        check: <polyline points="20 6 9 17 4 12" />,
+        x: <><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></>,
+        power: <><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></>,
+        sun: <><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></>,
+        moon: <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />,
+        sliders: <><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></>,
+        plus: <><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></>,
+        trash: <><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></>,
+        layers: <><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></>,
+        upload: <><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></>,
+        chevronDown: <polyline points="6 9 12 15 18 9" />,
+        arrowRight: <><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></>,
+        lock: <><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></>,
+        mapPin: <><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></>,
+        mail: <><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></>,
+        clock: <><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></>
+      };
+
+      return (
+        <svg 
+          xmlns="http://www.w3.org/2000/svg" 
+          viewBox="0 0 24 24" 
+          fill="none" 
+          stroke="currentColor" 
+          strokeWidth="2" 
+          strokeLinecap="round" 
+          strokeLinejoin="round" 
+          className={className} 
+          {...props}
+        >
+          {icons[name] || null}
+        </svg>
+      );
+    };
+
+    // --- DATA & CONFIG ---
+    const NEON_COLORS = [
+      { id: 'warm-white', name: 'Warm White', hex: '#ffeaad', glowColor: 'rgba(255, 234, 173, 0.85)', tubeColor: '#fff9e6' },
+      { id: 'cool-white', name: 'Cool White', hex: '#f0f9ff', glowColor: 'rgba(224, 242, 254, 0.9)', tubeColor: '#ffffff' },
+      { id: 'electric-pink', name: 'Electric Pink', hex: '#ff2a85', glowColor: 'rgba(255, 42, 133, 0.85)', tubeColor: '#ffe5f1' },
+      { id: 'cotton-candy', name: 'Cotton Candy', hex: '#ff66c4', glowColor: 'rgba(255, 102, 196, 0.85)', tubeColor: '#fff0f9' },
+      { id: 'ice-blue', name: 'Ice Blue', hex: '#00f0ff', glowColor: 'rgba(0, 240, 255, 0.85)', tubeColor: '#e0fcff' },
+      { id: 'royal-blue', name: 'Royal Blue', hex: '#1a75ff', glowColor: 'rgba(26, 117, 255, 0.85)', tubeColor: '#e8f1ff' },
+      { id: 'lemon-yellow', name: 'Lemon Yellow', hex: '#ffee00', glowColor: 'rgba(255, 238, 0, 0.85)', tubeColor: '#fffde0' },
+      { id: 'golden-sunset', name: 'Golden Amber', hex: '#ffaa00', glowColor: 'rgba(255, 170, 0, 0.85)', tubeColor: '#fff4e0' },
+      { id: 'emerald-green', name: 'Emerald Green', hex: '#00ff66', glowColor: 'rgba(0, 255, 102, 0.85)', tubeColor: '#e0ffe8' },
+      { id: 'electric-lime', name: 'Electric Lime', hex: '#a6ff00', glowColor: 'rgba(166, 255, 0, 0.85)', tubeColor: '#f4ffe0' },
+      { id: 'violet-purple', name: 'Violet Purple', hex: '#9d00ff', glowColor: 'rgba(157, 0, 255, 0.85)', tubeColor: '#f5e0ff' },
+      { id: 'ruby-red', name: 'Ruby Red', hex: '#ff0033', glowColor: 'rgba(255, 0, 51, 0.85)', tubeColor: '#ffe0e6' },
+      { id: 'flame-orange', name: 'Flame Orange', hex: '#ff5500', glowColor: 'rgba(255, 85, 0, 0.85)', tubeColor: '#ffeae0' },
+      { id: 'turquoise', name: 'Turquoise', hex: '#00e5b3', glowColor: 'rgba(0, 229, 179, 0.85)', tubeColor: '#e0fff8' }
+    ];
+
+    const NEON_FONTS = [
+      { id: 'sacramento', name: 'Sacramento Script', fontFamily: "'Sacramento', cursive", sample: 'Better Together' },
+      { id: 'pacifico', name: 'Pacifico Wave', fontFamily: "'Pacifico', cursive", sample: 'Good Vibes Only' },
+      { id: 'yellowtail', name: 'Yellowtail Cursive', fontFamily: "'Yellowtail', cursive", sample: 'Stay Awhile' },
+      { id: 'great-vibes', name: 'Great Vibes Luxe', fontFamily: "'Great Vibes', cursive", sample: 'The Melbournians' },
+      { id: 'caveat', name: 'Caveat Handwritten', fontFamily: "'Caveat', cursive", sample: 'Hello Gorgeous' },
+      { id: 'dancing-script', name: 'Dancing Script', fontFamily: "'Dancing Script', cursive", sample: 'Love & Cocktails' },
+      { id: 'righteous', name: 'Righteous Retro', fontFamily: "'Righteous', cursive", sample: 'NEON DREAMS' },
+      { id: 'audiowide', name: 'Audiowide Cyber', fontFamily: "'Audiowide', cursive", sample: 'GAME ON' },
+      { id: 'orbitron', name: 'Orbitron Tech', fontFamily: "'Orbitron', sans-serif", sample: 'STUDIO 99' },
+      { id: 'montserrat', name: 'Montserrat Bold', fontFamily: "'Montserrat', sans-serif", sample: 'COFFEE FIRST' },
+      { id: 'outfit', name: 'Outfit Clean', fontFamily: "'Outfit', sans-serif", sample: 'DO WHAT YOU LOVE' },
+      { id: 'marker', name: 'Street Marker', fontFamily: "'Permanent Marker', cursive", sample: 'DON’T QUIT' }
+    ];
+
+    const BACKGROUNDS = [
+      { id: 'brick', name: 'Dark Brick Wall', bgClass: 'bg-[#0f1115] bg-radial-[circle_at_center,_var(--tw-gradient-stops)] from-[#1a1e27] via-[#0e1118] to-[#080a0f]' },
+      { id: 'ivy', name: 'Botanical Ivy Wall', bgClass: 'bg-[#0a1710] bg-radial-[circle_at_center,_var(--tw-gradient-stops)] from-[#0f281b] via-[#08170f] to-[#040a06]' },
+      { id: 'wood', name: 'Acoustic Wood Slats', bgClass: 'bg-[#18120d] bg-radial-[circle_at_center,_var(--tw-gradient-stops)] from-[#2c1d12] via-[#160f09] to-[#0b0805]' },
+      { id: 'studio', name: 'Concrete Studio', bgClass: 'bg-[#13161c] bg-radial-[circle_at_center,_var(--tw-gradient-stops)] from-[#202735] via-[#10141b] to-[#090b0e]' },
+      { id: 'bar', name: 'Midnight Bar', bgClass: 'bg-[#090b14] bg-radial-[circle_at_center,_var(--tw-gradient-stops)] from-[#17142b] via-[#0b0c17] to-[#05060b]' }
+    ];
+
+    const SIZE_TIERS = {
+      small: { name: 'Small', label: '50cm - 60cm', baseWidth: 55, baseHeight: 20, multiplier: 1.0, basePrice: 249 },
+      medium: { name: 'Medium', label: '75cm - 85cm', baseWidth: 80, baseHeight: 28, multiplier: 1.35, basePrice: 349 },
+      large: { name: 'Large', label: '100cm - 110cm', baseWidth: 105, baseHeight: 36, multiplier: 1.75, basePrice: 469 },
+      xlarge: { name: 'XL Statement', label: '130cm - 150cm', baseWidth: 140, baseHeight: 45, multiplier: 2.25, basePrice: 629 },
+      supersize: { name: 'Supersize Mega', label: '175cm - 200cm', baseWidth: 185, baseHeight: 55, multiplier: 3.1, basePrice: 899 },
+    };
+
+    const CATALOG_PRODUCTS = [
+      {
+        id: 'better-together',
+        title: 'Better Together',
+        category: 'weddings',
+        defaultColorId: 'warm-white',
+        availableColors: ['warm-white', 'cool-white', 'electric-pink', 'golden-sunset'],
+        priceAUD: 249,
+        originalPriceAUD: 289,
+        size: '75cm × 32cm',
+        rating: 5.0,
+        reviews: 142,
+        badge: 'Wedding #1 Pick',
+        desc: 'Australia’s most beloved wedding & engagement photo backdrop sign with free touch dimmer.'
+      },
+      {
+        id: 'hello-gorgeous',
+        title: 'Hello Gorgeous',
+        category: 'beauty',
+        defaultColorId: 'electric-pink',
+        availableColors: ['electric-pink', 'warm-white', 'cool-white', 'cotton-candy'],
+        priceAUD: 229,
+        originalPriceAUD: 269,
+        size: '75cm × 30cm',
+        rating: 4.9,
+        reviews: 98,
+        badge: 'Salon Favorite',
+        desc: 'The iconic vanity and salon statement piece. Candy pink radiance that lights up client selfies.'
+      },
+      {
+        id: 'cocktails-dreams',
+        title: 'Cocktails & Dreams',
+        category: 'bars',
+        defaultColorId: 'ice-blue',
+        availableColors: ['ice-blue', 'electric-pink', 'lemon-yellow', 'violet-purple'],
+        priceAUD: 289,
+        originalPriceAUD: 339,
+        size: '95cm × 46cm',
+        rating: 4.9,
+        reviews: 76,
+        badge: 'Bar Top Seller',
+        desc: 'Vibrant dual-tone illumination for home bars, alfresco verandas, and dining lounges.'
+      },
+      {
+        id: 'good-vibes-only',
+        title: 'Good Vibes Only',
+        category: 'home',
+        defaultColorId: 'lemon-yellow',
+        availableColors: ['lemon-yellow', 'warm-white', 'electric-pink', 'emerald-green'],
+        priceAUD: 239,
+        originalPriceAUD: 279,
+        size: '75cm × 35cm',
+        rating: 4.9,
+        reviews: 114,
+        desc: 'Uplifting sunny radiance designed for living rooms, gaming setups, and home studios.'
+      }
+    ];
+
+    const CUSTOMER_REVIEWS = [
+      {
+        author: 'Liam & Chloe S.',
+        location: 'Yarra Valley, VIC',
+        date: '3 days ago',
+        rating: 5,
+        sign: 'The Hendersons (Warm White)',
+        text: 'We ordered our wedding sign from Neon’s Nest and it exceeded all expectations! Delivered in Melbourne in under a week with wires and dimmer.'
+      },
+      {
+        author: 'Marcus Vance (Apex Bar)',
+        location: 'Surry Hills, Sydney NSW',
+        date: '1 week ago',
+        rating: 5,
+        sign: 'Pour Decisions Only (Pink & Blue)',
+        text: 'The build quality of their silicone flex and acrylic is far superior to cheap overseas signs. The pulse dimmer mode is brilliant.'
+      },
+      {
+        author: 'Sarah Jenkins (Luxe Hair)',
+        location: 'Fortitude Valley, Brisbane QLD',
+        date: '2 weeks ago',
+        rating: 5,
+        sign: 'Hello Gorgeous (Electric Pink)',
+        text: 'Clients take photos in front of this sign every single day! Amazing service from the team in Craigieburn answering our questions.'
+      }
+    ];
+
+    const FAQS = [
+      { q: 'How fast is production and delivery in Australia?', a: 'Signs are handcrafted in our Melbourne workshop in 5–7 business days, followed by 2–4 days express delivery. We offer free insured courier shipping Australia-wide, plus 3-day Priority Rush production.' },
+      { q: 'Where are your signs manufactured?', a: 'All Neon’s Nest signs are bent, wired, and tested at our Craigieburn workshop in Melbourne, VIC. Zero unvetted third-party overseas dropshipping.' },
+      { q: 'What comes in the box?', a: 'Your handcrafted neon sign, SAA-certified 12V AU power adapter, free touch dimmer brightness controller, and stainless steel standoff screw mounting kit.' },
+      { q: 'What warranty is included?', a: 'A full 2-Year Workmanship & Electrical Warranty. If any fault occurs, our Melbourne team repairs or replaces it free of charge.' }
+    ];
+
+    const formatAUD = (n) => `$${Math.round(n).toLocaleString('en-AU')}`;
+
+    // --- MAIN APP COMPONENT ---
+    function App() {
+      // Cart & Modal state
+      const [cart, setCart] = useState([]);
+      const [isCartOpen, setIsCartOpen] = useState(false);
+      const [isQuoteModalOpen, setIsQuoteModalOpen] = useState(false);
+
+      // Custom Neon Studio state
+      const [lines, setLines] = useState(['Better', 'Together']);
+      const [fontId, setFontId] = useState('sacramento');
+      const [colorId, setColorId] = useState('warm-white');
+      const [sizeKey, setSizeKey] = useState('medium');
+      const [backingStyle, setBackingStyle] = useState('cut-to-shape');
+      const [backingColor, setBackingColor] = useState('clear');
+      const [isOutdoor, setIsOutdoor] = useState(false);
+      const [dimmerType, setDimmerType] = useState('touch');
+      const [backgroundId, setBackgroundId] = useState('brick');
+      const [isPowerOn, setIsPowerOn] = useState(true);
+      const [isNightMode, setIsNightMode] = useState(true);
+      const [brightness, setBrightness] = useState(100);
+      const [addedToast, setAddedToast] = useState(false);
+
+      // Selected entities
+      const selectedColor = NEON_COLORS.find(c => c.id === colorId) || NEON_COLORS[0];
+      const selectedFont = NEON_FONTS.find(f => f.id === fontId) || NEON_FONTS[0];
+      const selectedBg = BACKGROUNDS.find(b => b.id === backgroundId) || BACKGROUNDS[0];
+
+      // Custom calculation
+      const calculatedPrice = useMemo(() => {
+        const tier = SIZE_TIERS[sizeKey];
+        const chars = lines.join('').replace(/\s+/g, '').length;
+        let price = tier.basePrice;
+        if (chars > 10) price += (chars - 10) * 12;
+        if (lines.length > 1) price += (lines.length - 1) * 45;
+        if (isOutdoor) price += 65;
+        if (backingColor === 'mirror-gold' || backingColor === 'mirror-silver') price += 50;
+        if (backingStyle === 'stand-base') price += 40;
+        if (dimmerType === 'remote') price += 25;
+        if (dimmerType === 'wifi') price += 45;
+        return {
+          price: Math.round(price),
+          widthCm: Math.min(220, Math.max(tier.baseWidth, Math.round(lines[0].length * 5.2 * tier.multiplier))),
+          heightCm: Math.round(lines.length * tier.baseHeight * tier.multiplier)
+        };
+      }, [lines, sizeKey, isOutdoor, backingColor, backingStyle, dimmerType]);
+
+      const handleAddToCartCustom = () => {
+        const item = {
+          id: `custom-${Date.now()}`,
+          title: `Custom Neon: "${lines.join(' / ')}"`,
+          price: calculatedPrice.price,
+          quantity: 1,
+          color: selectedColor.name,
+          colorHex: selectedColor.hex,
+          font: selectedFont.name,
+          dimensions: `${calculatedPrice.widthCm}cm × ${calculatedPrice.heightCm}cm`,
+          dimmer: dimmerType === 'remote' ? 'RF Remote' : dimmerType === 'wifi' ? 'Smart WiFi' : 'Free Touch Dimmer'
+        };
+        setCart(prev => [item, ...prev]);
+        setIsCartOpen(true);
+      };
+
+      const handleAddToCartCatalog = (product, chosenColorId) => {
+        const cObj = NEON_COLORS.find(c => c.id === (chosenColorId || product.defaultColorId)) || NEON_COLORS[0];
+        const item = {
+          id: `cat-${product.id}-${Date.now()}`,
+          title: product.title,
+          price: product.priceAUD,
+          quantity: 1,
+          color: cObj.name,
+          colorHex: cObj.hex,
+          dimensions: product.size,
+          dimmer: 'Free Touch Dimmer'
+        };
+        setCart(prev => [item, ...prev]);
+        setIsCartOpen(true);
+      };
+
+      // Glow style
+      const neonGlowStyle = useMemo(() => {
+        if (!isPowerOn) return { color: '#64748b', textShadow: 'none', opacity: 0.5, fontFamily: selectedFont.fontFamily };
+        const b = brightness / 100;
+        return {
+          color: selectedColor.tubeColor,
+          fontFamily: selectedFont.fontFamily,
+          textShadow: `0 0 ${4*b}px #fff, 0 0 ${12*b}px ${selectedColor.hex}, 0 0 ${28*b}px ${selectedColor.hex}, 0 0 ${55*b}px ${selectedColor.glowColor}`,
+          filter: `drop-shadow(0 0 ${10*b}px ${selectedColor.hex})`
+        };
+      }, [isPowerOn, brightness, selectedColor, selectedFont]);
+
+      return (
+        <div className="min-h-screen flex flex-col">
+          
+          {/* ANNOUNCEMENT BAR */}
+          <div className="bg-gradient-to-r from-pink-900/40 via-purple-900/40 to-blue-900/40 border-b border-pink-500/20 text-xs py-2 px-4 text-center font-medium text-pink-200/90 flex items-center justify-center gap-2">
+            <span className="w-2 h-2 rounded-full bg-pink-400 animate-ping"></span>
+            <span>🇦🇺 100% Melbourne Made • 2-Year Warranty • Free Express Insured Delivery Across Australia</span>
+          </div>
+
+          {/* NAVBAR */}
+          <header className="sticky top-0 z-40 w-full bg-[#0b0f19]/90 backdrop-blur-md border-b border-slate-800/80">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+              <a href="#" className="flex items-center gap-2.5">
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-pink-500 via-purple-600 to-cyan-400 p-[2px]">
+                  <div className="w-full h-full bg-[#0b0f19] rounded-[10px] flex items-center justify-center">
+                    <Icon name="zap" className="w-5 h-5 text-pink-400" />
+                  </div>
+                </div>
+                <div>
+                  <div className="flex items-center gap-1.5">
+                    <span className="font-extrabold text-2xl tracking-tight text-white">NEON’S NEST</span>
+                    <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-pink-500/20 text-pink-300 border border-pink-500/30">AU</span>
+                  </div>
+                  <p className="text-[11px] text-slate-400 font-medium">Melbourne Handcrafted Signs</p>
+                </div>
+              </a>
+
+              <nav className="hidden lg:flex items-center space-x-2 text-sm font-medium text-slate-300">
+                <a href="#studio" className="px-3 py-2 text-pink-400 font-bold flex items-center gap-1.5"><Icon name="sparkles" className="w-4 h-4" /> Custom Studio</a>
+                <a href="#bestsellers" className="px-3 py-2 hover:text-white">Best Sellers</a>
+                <a href="#commercial" className="px-3 py-2 hover:text-white">3D & Commercial</a>
+                <button onClick={() => setIsQuoteModalOpen(true)} className="px-3 py-2 text-cyan-400 font-semibold">Upload Logo / Free Mockup</button>
+                <a href="#reviews" className="px-3 py-2 hover:text-white">Reviews (4.9★)</a>
+                <a href="#faq" className="px-3 py-2 hover:text-white">FAQ</a>
+              </nav>
+
+              <div className="flex items-center gap-3">
+                <button onClick={() => setIsQuoteModalOpen(true)} className="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold uppercase bg-gradient-to-r from-pink-500 to-purple-600 text-white shadow-md shadow-pink-500/25">
+                  Free 2hr Mockup
+                </button>
+                <button onClick={() => setIsCartOpen(true)} className="relative p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-slate-200 hover:text-white flex items-center gap-2">
+                  <Icon name="shoppingBag" className="w-5 h-5 text-pink-400" />
+                  {cart.length > 0 && (
+                    <span className="w-5 h-5 rounded-full bg-pink-500 text-white text-[11px] font-bold flex items-center justify-center">{cart.reduce((s,i)=>s+i.quantity,0)}</span>
+                  )}
+                </button>
+              </div>
+            </div>
+          </header>
+
+          {/* MAIN CONTENT */}
+          <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-20">
+            
+            {/* 1. INTERACTIVE CUSTOM NEON STUDIO */}
+            <section id="studio" className="scroll-mt-24">
+              <div className="text-center max-w-3xl mx-auto mb-10">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-pink-500/10 border border-pink-500/30 text-pink-300 text-xs font-semibold uppercase tracking-wider mb-3">
+                  <Icon name="sparkles" className="w-3.5 h-3.5" /> Interactive Custom Sign Designer
+                </div>
+                <h1 className="text-3xl sm:text-5xl font-black text-white">
+                  Design Your Neon in <span className="bg-gradient-to-r from-pink-400 via-purple-300 to-cyan-300 bg-clip-text text-transparent">Real-Time</span>
+                </h1>
+                <p className="text-slate-400 text-sm sm:text-base mt-2">
+                  100% Melbourne made with shatterproof 12V silicone flex. Free touch dimmer and free insured Australia-wide shipping.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                {/* Left Live Stage */}
+                <div className="lg:col-span-7 space-y-4 lg:sticky lg:top-28">
+                  <div className={`relative w-full rounded-2xl overflow-hidden border border-slate-800 shadow-2xl aspect-[4/3] sm:aspect-[16/10] flex flex-col justify-between p-6 ${selectedBg.bgClass}`}>
+                    
+                    {/* Top Controls */}
+                    <div className="relative z-10 flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-1.5 bg-slate-900/80 backdrop-blur-md p-1 rounded-xl border border-slate-700 text-xs">
+                        <button onClick={() => setIsPowerOn(!isPowerOn)} className={`px-2.5 py-1 rounded-lg font-bold flex items-center gap-1 ${isPowerOn ? 'bg-emerald-500 text-white' : 'bg-slate-800 text-slate-400'}`}>
+                          <Icon name="power" className="w-3.5 h-3.5" /> {isPowerOn ? 'ON' : 'OFF'}
+                        </button>
+                        <button onClick={() => setIsNightMode(!isNightMode)} className="p-1.5 rounded-lg text-amber-300">
+                          <Icon name={isNightMode ? "moon" : "sun"} className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+
+                      <div className="flex items-center gap-1 bg-slate-900/80 backdrop-blur-md p-1 rounded-xl border border-slate-700 text-[11px]">
+                        {BACKGROUNDS.map(bg => (
+                          <button key={bg.id} onClick={() => setBackgroundId(bg.id)} className={`px-2 py-1 rounded-lg ${backgroundId === bg.id ? 'bg-slate-700 text-white font-bold' : 'text-slate-400'}`}>
+                            {bg.name.split(' ')[0]}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Center Neon Text */}
+                    <div className="relative z-10 my-auto text-center py-6">
+                      <div className={`inline-block px-8 py-6 rounded-3xl acrylic-sheen border border-white/10 ${backingColor === 'gloss-black' ? 'bg-black/85' : ''}`}>
+                        <div className="space-y-1 select-none" style={neonGlowStyle}>
+                          {lines.map((l, i) => (
+                            <div key={i} className="text-3xl sm:text-5xl md:text-6xl">{l || '—'}</div>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Bottom Specs */}
+                    <div className="relative z-10 flex items-center justify-between text-xs bg-slate-950/80 p-2.5 rounded-xl border border-slate-800">
+                      <span className="font-semibold text-slate-300">Size: <strong className="text-pink-400">{calculatedPrice.widthCm}cm × {calculatedPrice.heightCm}cm</strong></span>
+                      {isPowerOn && (
+                        <div className="flex items-center gap-2">
+                          <Icon name="sliders" className="w-3.5 h-3.5 text-slate-400" />
+                          <input type="range" min="20" max="100" value={brightness} onChange={e => setBrightness(Number(e.target.value))} className="w-16 accent-pink-500" />
+                          <span className="font-mono text-pink-300">{brightness}%</span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-2 text-center text-xs text-slate-400 bg-slate-900/60 border border-slate-800 p-3 rounded-xl">
+                    <div className="flex items-center justify-center gap-1.5"><Icon name="truck" className="w-3.5 h-3.5 text-pink-400" /> Free AU Delivery</div>
+                    <div className="flex items-center justify-center gap-1.5"><Icon name="shieldCheck" className="w-3.5 h-3.5 text-cyan-400" /> 2-Yr Warranty</div>
+                    <div className="flex items-center justify-center gap-1.5"><Icon name="sparkles" className="w-3.5 h-3.5 text-amber-400" /> Dimmer Included</div>
+                  </div>
+                </div>
+
+                {/* Right Controls Form */}
+                <div className="lg:col-span-5 bg-slate-900/90 border border-slate-800 rounded-2xl p-6 space-y-5">
+                  {/* Step 1: Text */}
+                  <div>
+                    <label className="text-xs font-bold uppercase text-slate-300 block mb-2">1. Enter Text</label>
+                    <div className="space-y-2">
+                      {lines.map((line, idx) => (
+                        <div key={idx} className="flex gap-2">
+                          <input 
+                            type="text" 
+                            maxLength={24} 
+                            value={line} 
+                            onChange={e => {
+                              const updated = [...lines];
+                              updated[idx] = e.target.value;
+                              setLines(updated);
+                            }}
+                            className="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:border-pink-500" 
+                          />
+                          {lines.length > 1 && (
+                            <button onClick={() => setLines(lines.filter((_, i) => i !== idx))} className="p-2 rounded-xl bg-slate-800 text-slate-400 hover:text-red-400">
+                              <Icon name="trash" className="w-4 h-4" />
+                            </button>
+                          )}
+                        </div>
+                      ))}
+                      {lines.length < 3 && (
+                        <button onClick={() => setLines([...lines, 'Neon Vibe'])} className="w-full py-2 rounded-xl border border-dashed border-slate-700 text-slate-400 hover:text-pink-300 text-xs font-bold flex items-center justify-center gap-1">
+                          <Icon name="plus" className="w-3.5 h-3.5" /> Add Another Line (+ $45)
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Step 2: Font */}
+                  <div>
+                    <div className="flex justify-between text-xs font-bold text-slate-300 mb-2">
+                      <span>2. Choose Font</span>
+                      <span className="text-pink-400">{selectedFont.name}</span>
+                    </div>
+                    <div className="grid grid-cols-3 gap-2 max-h-36 overflow-y-auto pr-1">
+                      {NEON_FONTS.map(f => (
+                        <button key={f.id} onClick={() => setFontId(f.id)} className={`p-2 rounded-xl border text-left text-xs ${fontId === f.id ? 'bg-pink-950/40 border-pink-500' : 'bg-slate-950 border-slate-800'}`}>
+                          <div className="truncate text-sm text-white" style={{ fontFamily: f.fontFamily }}>{lines[0] || f.sample}</div>
+                          <div className="text-[10px] text-slate-500">{f.name.split(' ')[0]}</div>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Step 3: Colors */}
+                  <div>
+                    <div className="flex justify-between text-xs font-bold text-slate-300 mb-2">
+                      <span>3. Select Color</span>
+                      <span style={{ color: selectedColor.hex }}>{selectedColor.name}</span>
+                    </div>
+                    <div className="grid grid-cols-7 gap-2">
+                      {NEON_COLORS.map(c => (
+                        <button key={c.id} onClick={() => setColorId(c.id)} title={c.name} className={`aspect-square rounded-xl flex items-center justify-center transition-all ${colorId === c.id ? 'ring-2 ring-white scale-110 shadow-lg' : 'opacity-80 hover:opacity-100'}`} style={{ backgroundColor: c.hex }}>
+                          {colorId === c.id && <Icon name="check" className="w-4 h-4 text-slate-950" />}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Step 4: Size */}
+                  <div>
+                    <label className="text-xs font-bold uppercase text-slate-300 block mb-2">4. Size Tier</label>
+                    <div className="grid grid-cols-3 gap-2">
+                      {Object.keys(SIZE_TIERS).map(k => (
+                        <button key={k} onClick={() => setSizeKey(k)} className={`p-2 rounded-xl border text-left text-xs ${sizeKey === k ? 'bg-purple-950/40 border-purple-500 text-white font-bold' : 'bg-slate-950 border-slate-800 text-slate-400'}`}>
+                          <div>{SIZE_TIERS[k].name}</div>
+                          <div className="text-[10px] text-slate-500">{SIZE_TIERS[k].label}</div>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Checkout CTA */}
+                  <div className="pt-4 border-t border-slate-800 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <span className="text-[10px] text-slate-400 uppercase block font-bold">Total Price AUD</span>
+                        <span className="text-3xl font-black text-white">{formatAUD(calculatedPrice.price)}</span>
+                      </div>
+                      <span className="text-xs text-emerald-400 font-semibold">Free Express AU Delivery</span>
+                    </div>
+
+                    <button onClick={handleAddToCartCustom} className="w-full py-4 rounded-xl font-bold text-sm bg-gradient-to-r from-pink-500 via-purple-600 to-pink-500 text-white shadow-lg shadow-pink-500/30 flex items-center justify-center gap-2">
+                      <Icon name="shoppingBag" className="w-4 h-4" /> Add to Bag • {formatAUD(calculatedPrice.price)}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            {/* 2. BESTSELLERS CATALOG */}
+            <section id="bestsellers" className="scroll-mt-24">
+              <div className="text-center max-w-2xl mx-auto mb-10">
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-xs font-semibold uppercase mb-2">
+                  <Icon name="zap" className="w-3.5 h-3.5" /> Australian Bestsellers
+                </div>
+                <h2 className="text-3xl font-black text-white">Pre-Made & Ready to Craft</h2>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                {CATALOG_PRODUCTS.map(p => (
+                  <div key={p.id} className="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between hover:border-pink-500/50 transition-all">
+                    <div className="space-y-3">
+                      <div className="aspect-[4/3] bg-black/60 rounded-xl p-4 flex items-center justify-center border border-slate-800">
+                        <div className="text-2xl text-pink-300 text-center font-normal" style={{ fontFamily: "'Sacramento', cursive", textShadow: '0 0 10px #ff2a85' }}>
+                          {p.title}
+                        </div>
+                      </div>
+                      <h3 className="font-bold text-white text-base">{p.title}</h3>
+                      <p className="text-xs text-slate-400">{p.desc}</p>
+                    </div>
+
+                    <div className="pt-4 mt-4 border-t border-slate-800 flex items-center justify-between">
+                      <div>
+                        <span className="text-lg font-black text-white">{formatAUD(p.priceAUD)}</span>
+                      </div>
+                      <button onClick={() => handleAddToCartCatalog(p)} className="p-2.5 rounded-xl bg-pink-500 hover:bg-pink-600 text-white shadow-md">
+                        <Icon name="shoppingBag" className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {/* 3. 3D & COMMERCIAL SIGNAGE */}
+            <section id="commercial" className="p-8 rounded-3xl bg-slate-900/90 border border-purple-500/30">
+              <div className="max-w-3xl space-y-4">
+                <span className="px-3 py-1 rounded-full bg-purple-500/20 text-purple-300 text-xs font-bold uppercase">Commercial Workshop</span>
+                <h2 className="text-3xl font-black text-white">3D Acrylic Signs, Lightboxes & Channel Letters</h2>
+                <p className="text-slate-300 text-sm leading-relaxed">
+                  We engineer laser-cut reception signage, illuminated shopfront blade lightboxes, and architectural 3D metal channel letters for businesses across Melbourne, Sydney, and Australia.
+                </p>
+                <button onClick={() => setIsQuoteModalOpen(true)} className="px-6 py-3 rounded-xl bg-gradient-to-r from-pink-500 to-purple-600 text-white font-bold text-xs uppercase tracking-wider">
+                  Request Commercial Quote & Proof
+                </button>
+              </div>
+            </section>
+
+            {/* 4. REVIEWS */}
+            <section id="reviews" className="scroll-mt-24">
+              <div className="text-center mb-10">
+                <h2 className="text-3xl font-black text-white">Rated 4.9/5 Stars Across Australia</h2>
+                <p className="text-slate-400 text-sm mt-1">Real feedback from Aussie weddings, cafes, salons, and home bars.</p>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                {CUSTOMER_REVIEWS.map((r, i) => (
+                  <div key={i} className="bg-slate-900 border border-slate-800 p-6 rounded-2xl space-y-3">
+                    <div className="flex text-amber-400">
+                      {[...Array(5)].map((_, j) => <Icon key={j} name="star" className="w-4 h-4 fill-amber-400 text-amber-400" />)}
+                    </div>
+                    <p className="text-xs text-pink-400 font-semibold">{r.sign}</p>
+                    <p className="text-sm text-slate-300 italic">"{r.text}"</p>
+                    <div className="pt-2 border-t border-slate-800 text-xs text-slate-400 flex justify-between">
+                      <strong className="text-white">{r.author}</strong>
+                      <span>{r.location}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {/* 5. FAQ */}
+            <section id="faq" className="max-w-3xl mx-auto space-y-4 scroll-mt-24">
+              <div className="text-center mb-8">
+                <h2 className="text-3xl font-black text-white">Frequently Asked Questions</h2>
+              </div>
+              {FAQS.map((f, i) => (
+                <div key={i} className="bg-slate-900 border border-slate-800 p-5 rounded-2xl">
+                  <h3 className="font-bold text-white text-base mb-1">{f.q}</h3>
+                  <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">{f.a}</p>
+                </div>
+              ))}
+            </section>
+
+          </main>
+
+          {/* FOOTER */}
+          <footer className="bg-[#07090f] border-t border-slate-800 text-slate-400 text-xs py-12">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div>
+                <strong className="text-white text-sm block">NEON’S NEST AUSTRALIA</strong>
+                <span>Workshop: Craigieburn, Melbourne VIC 3064 • orders@neonsnest.com.au</span>
+              </div>
+              <div className="text-slate-500">
+                © {new Date().getFullYear()} Neon’s Nest. 100% Australian Handcrafted. 2-Year Warranty.
+              </div>
+            </div>
+          </footer>
+
+          {/* CART SLIDEOUT DRAWER */}
+          {isCartOpen && (
+            <div className="fixed inset-0 z-50 overflow-hidden">
+              <div onClick={() => setIsCartOpen(false)} className="absolute inset-0 bg-black/80 backdrop-blur-sm" />
+              <div className="fixed inset-y-0 right-0 max-w-full flex pl-10">
+                <div className="w-screen max-w-md bg-slate-900 border-l border-slate-800 p-6 flex flex-col justify-between shadow-2xl">
+                  <div>
+                    <div className="flex items-center justify-between pb-4 border-b border-slate-800">
+                      <h3 className="font-black text-lg text-white">Your Neon Bag</h3>
+                      <button onClick={() => setIsCartOpen(false)} className="p-2 text-slate-400 hover:text-white"><Icon name="x" className="w-5 h-5" /></button>
+                    </div>
+
+                    <div className="py-4 space-y-3 max-h-[60vh] overflow-y-auto">
+                      {cart.length === 0 ? (
+                        <p className="text-xs text-slate-400 text-center py-8">Your bag is empty.</p>
+                      ) : (
+                        cart.map((item, idx) => (
+                          <div key={idx} className="p-3 bg-slate-950 rounded-xl border border-slate-800 space-y-1">
+                            <div className="flex justify-between font-bold text-sm text-white">
+                              <span>{item.title}</span>
+                              <span>{formatAUD(item.price * item.quantity)}</span>
+                            </div>
+                            <div className="text-xs text-slate-400">{item.color} • {item.dimensions}</div>
+                            <button onClick={() => setCart(cart.filter((_, i) => i !== idx))} className="text-[11px] text-red-400 pt-1">Remove</button>
+                          </div>
+                        ))
+                      )}
+                    </div>
+                  </div>
+
+                  {cart.length > 0 && (
+                    <div className="pt-4 border-t border-slate-800 space-y-3">
+                      <div className="flex justify-between text-base font-black text-white">
+                        <span>Total AUD</span>
+                        <span className="text-pink-400">{formatAUD(cart.reduce((s,i)=>s+i.price*i.quantity, 0))}</span>
+                      </div>
+                      <button onClick={() => { alert('Order placed simulated! Melbourne workshop notified.'); setCart([]); setIsCartOpen(false); }} className="w-full py-4 rounded-xl font-bold bg-gradient-to-r from-pink-500 to-purple-600 text-white text-sm">
+                        Complete Checkout (Free AU Delivery)
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* QUOTE / MOCKUP MODAL */}
+          {isQuoteModalOpen && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+              <div className="w-full max-w-lg bg-slate-900 border border-slate-800 rounded-3xl p-6 space-y-4">
+                <div className="flex justify-between items-center pb-2 border-b border-slate-800">
+                  <h3 className="font-bold text-lg text-white">Upload Artwork / Get Free Mockup</h3>
+                  <button onClick={() => setIsQuoteModalOpen(false)}><Icon name="x" className="w-5 h-5 text-slate-400" /></button>
+                </div>
+                <form onSubmit={e => { e.preventDefault(); alert('Request sent! Your free 2hr 3D mockup will be emailed to you.'); setIsQuoteModalOpen(false); }} className="space-y-3 text-xs">
+                  <div>
+                    <label className="text-slate-300 block mb-1">Upload File (AI, SVG, PNG, PDF)</label>
+                    <input type="file" className="w-full p-2 bg-slate-950 border border-slate-700 rounded-xl text-slate-400" />
+                  </div>
+                  <div>
+                    <label className="text-slate-300 block mb-1">Your Name *</label>
+                    <input required type="text" placeholder="Mitchell Clarke" className="w-full p-2.5 bg-slate-950 border border-slate-700 rounded-xl text-white" />
+                  </div>
+                  <div>
+                    <label className="text-slate-300 block mb-1">Email Address *</label>
+                    <input required type="email" placeholder="mitchell@company.com.au" className="w-full p-2.5 bg-slate-950 border border-slate-700 rounded-xl text-white" />
+                  </div>
+                  <div>
+                    <label className="text-slate-300 block mb-1">Phone Number (For SMS Proof) *</label>
+                    <input required type="tel" placeholder="0400 000 000" className="w-full p-2.5 bg-slate-950 border border-slate-700 rounded-xl text-white" />
+                  </div>
+                  <button type="submit" className="w-full py-3.5 bg-gradient-to-r from-pink-500 to-purple-600 text-white font-bold rounded-xl text-xs uppercase tracking-wider">
+                    Submit for Free 2-Hour 3D Mockup
+                  </button>
+                </form>
+              </div>
+            </div>
+          )}
+
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>
